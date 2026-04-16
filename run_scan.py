@@ -20,7 +20,7 @@ from telegram_notifier import TelegramNotifier
 
 def main():
     print("=" * 60)
-    print("Kazakhstan Security Agent - Scanning Kolesa.kz Repository")
+    print("Kazakhstan Security Agent - Scanning Repository")
     print("=" * 60)
 
     # 1. Загружаем конфиг
