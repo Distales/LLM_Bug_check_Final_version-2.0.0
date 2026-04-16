@@ -1,0 +1,133 @@
+# Custom rules for Kazakhstan Security Agent
+# Personal Data Protection Law & KNB cryptography requirements
+
+rules:
+  # Rule 1: Hardcoded passwords and keys (CRITICAL)
+  - id: kz-hardcoded-credentials
+    pattern-regex: (password|passwd|pwd|api_key|secret|token)\s*=\s*["'][^"']+["']
+    message: |
+      VIOLATION: Kazakhstan Personal Data Protection Law Article 15
+      Hardcoded credentials detected in source code.
+      Passwords and keys must not be stored in code.
+      Use environment variables or secrets manager.
+    languages:
+      - php
+      - python
+      - javascript
+      - java
+      - go
+    severity: ERROR
+
+  # Rule 2: Weak cryptography (HIGH)
+  - id: kz-weak-crypto
+    pattern-either:
+      - pattern: md5($X)
+      - pattern: sha1($X)
+      - pattern: MD5($X)
+      - pattern: SHA1($X)
+    message: |
+      VIOLATION: KNB Cryptography Standards
+      MD5/SHA1 algorithms are prohibited for security.
+      Use SHA-256 or higher.
+    languages:
+      - php
+      - python
+      - javascript
+      - java
+      - go
+    severity: ERROR
+
+  # Rule 3: SQL Injection (CRITICAL)
+  - id: kz-sql-injection
+    pattern-regex: ('"|\")SELECT.*\+.*('"|\")
+    message: |
+      CRITICAL: SQL Injection vulnerability detected.
+      User input directly concatenated into SQL query.
+      Use parameterized queries or ORM.
+    languages:
+      - python
+      - php
+    severity: ERROR
+
+  # Rule 4: Command Injection (CRITICAL)
+  - id: kz-command-injection
+    pattern-either:
+      - pattern: os.system($USER_INPUT)
+      - pattern: subprocess.call($USER_INPUT, ...)
+      - pattern: exec($USER_INPUT)
+      - pattern: shell_exec($USER_INPUT)
+    message: |
+      CRITICAL: Command Injection vulnerability detected.
+      User input directly used in shell command.
+      Use subprocess with shell=False or proper input validation.
+    languages:
+      - python
+      - php
+    severity: ERROR
+
+  # Rule 5: Unsafe Pickle (CRITICAL)
+  - id: kz-unsafe-pickle
+    pattern: pickle.loads($DATA)
+    message: |
+      CRITICAL: Unsafe pickle deserialization detected.
+      pickle.loads() can execute arbitrary code.
+      Use json or validate input with custom unpickler.
+    languages:
+      - python
+    severity: ERROR
+
+  # Rule 6: Path Traversal (HIGH)
+  - id: kz-path-traversal
+    pattern-either:
+      - pattern: open($USER_INPUT, ...)
+      - pattern: file($USER_INPUT, ...)
+      - pattern: os.path.join($BASE, $USER_INPUT)
+    message: |
+      HIGH: Path Traversal vulnerability detected.
+      User input used in file path without validation.
+      Validate and sanitize file paths.
+    languages:
+      - python
+      - php
+    severity: WARNING
+
+  # Rule 7: Weak Random for Security (HIGH)
+  - id: kz-weak-random
+    pattern-either:
+      - pattern: random.random()
+      - pattern: random.choice($ITEMS)
+      - pattern: Math.random()
+    message: |
+      HIGH: Weak random number generator for security purposes.
+      Use secrets module for cryptographic random.
+    languages:
+      - python
+      - javascript
+    severity: WARNING
+
+  # Rule 8: SSL Verification Disabled (HIGH)
+  - id: kz-ssl-disabled
+    pattern-either:
+      - pattern: verify_mode = ssl.CERT_NONE
+      - pattern: ssl._create_unverified_context()
+      - pattern: curl_setopt($CH, CURLOPT_SSL_VERIFYPEER, false)
+    message: |
+      HIGH: SSL certificate verification disabled.
+      This creates security vulnerability for data in transit.
+    languages:
+      - python
+      - php
+    severity: WARNING
+
+  # Rule 9: Hardcoded URLs (data residency check)
+  - id: kz-hardcoded-url
+    pattern-regex: https?://[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}
+    message: |
+      WARNING: Hardcoded external URL detected
+      Verify compliance with Kazakhstan data residency requirements.
+      Data must stay within KZ.
+    languages:
+      - php
+      - python
+      - javascript
+    severity: INFO

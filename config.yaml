@@ -1,0 +1,27 @@
+# config.yaml
+repositories:
+  - name: Test_Error
+    path: repos/Test_Error
+    url: https://github.com/Distales/Test_Error
+    branch: main
+    languages:
+      - python
+  
+  - name: kolesa-wooppay
+    path: repos/wooppay
+    url: https://github.com/kolesa-team/wooppay
+    branch: main
+    languages:
+      - php
+      - javascript
+
+scanning:
+  schedule: every 6 hours
+  severity_threshold: medium
+  auto_fix: true
+  create_pr: true
+  notify_telegram: true
+
+output:
+  reports_dir: reports
+  docs_dir: docs
